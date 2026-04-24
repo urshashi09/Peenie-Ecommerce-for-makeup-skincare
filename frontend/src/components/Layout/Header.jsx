@@ -1,10 +1,12 @@
 // src/components/Layout/Header.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import api from '../../services/api';
 
 const Header = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [cartCount, setCartCount] = useState(0);
     const { currentUser, userData, logout } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
@@ -13,6 +15,22 @@ const Header = () => {
         await logout();
         navigate('/');
     };
+
+    useEffect(() => {
+        const fetchCartCount = async () => {
+            if (currentUser) {
+                try {
+                    const cartItems = await api.getCart(currentUser.uid);
+                    const count = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+                    setCartCount(count);
+                } catch (e) { console.error(e); }
+            } else { setCartCount(0); }
+        };
+
+        fetchCartCount();
+        window.addEventListener('cartUpdated', fetchCartCount);
+        return () => window.removeEventListener('cartUpdated', fetchCartCount);
+    }, [currentUser]);
 
     const navLinks = [
         { path: '/', label: 'Home' },
@@ -386,7 +404,7 @@ const Header = () => {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center'
-                        }}>0</span>
+                        }}>{cartCount}</span>
                     </Link>
                     
                     <button 

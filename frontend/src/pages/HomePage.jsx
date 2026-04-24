@@ -1,5 +1,7 @@
 // src/pages/HomePage.jsx
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 import AnnouncementBar from '../components/Layout/AnnouncementBar';
 import Header from '../components/Layout/Header';
 import Footer from '../components/Layout/Footer';
@@ -11,10 +13,11 @@ import FeaturedProducts from '../components/Home/FeaturedProducts';
 import Testimonials from '../components/Home/Testimonials';
 import CTASection from '../components/Home/CTASection';
 import Toast from '../components/Common/Toast';
-import { addToCart, setToastFunction } from '../utils/storage';
+import { setToastFunction } from '../utils/storage';
 
 const HomePage = () => {
     const [toast, setToast] = useState(null);
+    const { currentUser } = useAuth();
 
     useEffect(() => {
         setToastFunction((message, type = 'success') => {
@@ -23,19 +26,23 @@ const HomePage = () => {
         });
     }, []);
 
-    const handleAddToCart = (productId) => {
-        const user = localStorage.getItem('peenie_user');
-        if (!user) {
+    const handleAddToCart = async (productId) => {
+        if (!currentUser) {
             if (window.confirm('Please login to add items to cart and earn Peenies!')) {
                 window.location.href = '/login';
             }
             return;
         }
-        addToCart(productId);
-        setToast({ 
-            message: 'Product added to cart! +10 Peenies will be added after purchase', 
-            type: 'success' 
-        });
+        try {
+            await api.addToCart(currentUser.uid, productId, 1);
+            window.dispatchEvent(new Event('cartUpdated'));
+            setToast({ 
+                message: 'Product added to cart! +10 Peenies will be added after purchase', 
+                type: 'success' 
+            });
+        } catch (error) {
+            setToast({ message: 'Failed to add to cart', type: 'error' });
+        }
     };
 
     return (

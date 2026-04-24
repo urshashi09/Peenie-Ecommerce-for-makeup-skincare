@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getCart, updateCartQuantity, removeFromCart, clearCart } from '../utils/storage';
+import api from '../services/api';
 import toast from 'react-hot-toast';
 import AnnouncementBar from '../components/Layout/AnnouncementBar';
 import Header from '../components/Layout/Header';
@@ -15,14 +15,6 @@ const CartPage = () => {
     const [cart, setCart] = useState([]);
     const [loading, setLoading] = useState(false);
 
-    // Product data (same as homepage)
-    const productsData = {
-        1: { name: '72HR Hydrating Gel + Probiotics Moisturizer', brand: 'DOT & KEY', price: 445, image: 'https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80' },
-        2: { name: 'Brightening Double Cleansing Kit', brand: 'CONSCIOUS CHEMIST', price: 628, image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80' },
-        3: { name: '10% Niacinamide Face Serum with Zinc', brand: 'THE DERMA CO', price: 398, image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80' },
-        4: { name: 'Hydrating Foaming Face Wash', brand: 'CETAPHIL', price: 955, image: 'https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80' }
-    };
-
     useEffect(() => {
         if (!currentUser) {
             navigate('/login');
@@ -31,29 +23,50 @@ const CartPage = () => {
         loadCart();
     }, [currentUser]);
 
-    const loadCart = () => {
-        const cartItems = getCart();
-        const enrichedCart = cartItems.map(item => ({
-            ...item,
-            ...productsData[item.id],
-            subtotal: productsData[item.id]?.price * item.quantity || 0
-        }));
-        setCart(enrichedCart);
+    const loadCart = async () => {
+        setLoading(true);
+        try {
+            const data = await api.getCart(currentUser.uid);
+            const enrichedCart = data.map(item => ({
+                id: item.productId,
+                cartItemId: item.id,
+                name: item.product.name,
+                brand: item.product.brand,
+                price: item.product.price,
+                image: item.product.image_url,
+                quantity: item.quantity,
+                subtotal: item.product.price * item.quantity
+            }));
+            setCart(enrichedCart);
+        } catch (error) {
+            toast.error('Failed to load cart');
+        }
+        setLoading(false);
     };
 
-    const handleUpdateQuantity = (id, quantity) => {
+    const handleUpdateQuantity = async (productId, quantity) => {
         if (quantity < 1) {
-            handleRemoveItem(id);
+            handleRemoveItem(productId);
             return;
         }
-        updateCartQuantity(id, quantity);
-        loadCart();
+        try {
+            await api.updateCartItem(currentUser.uid, productId, quantity);
+            window.dispatchEvent(new Event('cartUpdated'));
+            await loadCart();
+        } catch (error) {
+            toast.error('Failed to update quantity');
+        }
     };
 
-    const handleRemoveItem = (id) => {
-        removeFromCart(id);
-        loadCart();
-        toast.success('Item removed from cart');
+    const handleRemoveItem = async (productId) => {
+        try {
+            await api.removeFromCart(currentUser.uid, productId);
+            window.dispatchEvent(new Event('cartUpdated'));
+            toast.success('Item removed from cart');
+            await loadCart();
+        } catch (error) {
+            toast.error('Failed to remove item');
+        }
     };
 
     const handleCheckout = () => {

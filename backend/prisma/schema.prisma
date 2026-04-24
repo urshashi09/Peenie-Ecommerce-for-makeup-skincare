@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  uid           String           @id @unique
+  walletBalance Float            @default(0)
+  createdAt     DateTime         @default(now())
+  cartItems     CartItem[]
+  orders        Order[]
+  routines      Routine[]
+  photos        PhotoMilestone[]
+}
+
+model Product {
+  id          Int          @id @default(autoincrement())
+  name        String
+  description String
+  price       Float
+  mrp         Float?
+  discount    Float?
+  rating      Float?
+  reviews     Int?
+  type        String?
+  inStock     Boolean      @default(true)
+  category    String
+  brand       String
+  image       String
+  ingredients String?
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+}
+
+model CartItem {
+  id        Int     @id @default(autoincrement())
+  userId    String
+  user      User    @relation(fields: [userId], references: [uid])
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      String
+  user        User        @relation(fields: [userId], references: [uid])
+  totalAmount Float
+  status      String      @default("PENDING") // PENDING, COMPLETED, CANCELLED
+  createdAt   DateTime    @default(now())
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+  price     Float
+}
+
+model Routine {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  user      User     @relation(fields: [userId], references: [uid])
+  data      String   // Store routine steps as JSON string
+  updatedAt DateTime @updatedAt
+}
+
+model PhotoMilestone {
+  id           Int      @id @default(autoincrement())
+  userId       String
+  user         User     @relation(fields: [userId], references: [uid])
+  milestoneDay Int
+  imageUrl     String
+  createdAt    DateTime @default(now())
+}

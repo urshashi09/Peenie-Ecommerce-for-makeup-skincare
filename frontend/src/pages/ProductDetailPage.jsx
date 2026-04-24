@@ -60,6 +60,7 @@ const handlePurchase = async () => {
         setAddingToCart(true);
         try {
             await api.addToCart(currentUser.uid, product.id, quantity);
+            window.dispatchEvent(new Event('cartUpdated'));
             toast.success(`Added ${quantity} item(s) to cart! +${quantity * 10} Peenies will be added after purchase`);
         } catch (error) {
             toast.error('Failed to add to cart');

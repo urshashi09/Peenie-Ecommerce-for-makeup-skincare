@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Button from '../Common/Button';
 
 const FeaturedProducts = ({ onAddToCart }) => {
+    const navigate = useNavigate();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -368,7 +370,7 @@ const FeaturedProducts = ({ onAddToCart }) => {
                                     gap: '10px',
                                     transition: 'bottom 0.3s ease'
                                 }}>
-                                    <button className="quick-view" style={{
+                                    <button className="quick-view" onClick={() => navigate(`/product/${product.id}`)} style={{
                                         background: 'transparent',
                                         border: '1px solid var(--primary)',
                                         borderRadius: '20px',

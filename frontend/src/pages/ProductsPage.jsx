@@ -26,11 +26,17 @@ const ProductsPage = () => {
         if (category && category !== 'all') {
             setSelectedCategory(category);
         }
+        
+        const brand = searchParams.get('brand');
+        if (brand && brand !== 'all') {
+            // Let it be set, we'll handle case matching in filterProducts
+            setSelectedBrand(brand);
+        }
     }, [searchParams]);
 
     useEffect(() => {
         filterProducts();
-    }, [products, selectedCategory, selectedBrand, priceRange]);
+    }, [products, selectedCategory, selectedBrand, priceRange, searchParams]);
 
     const loadData = async () => {
         setLoading(true);
@@ -53,12 +59,29 @@ const ProductsPage = () => {
     const filterProducts = () => {
         let filtered = [...products];
         
-        if (selectedCategory !== 'all') {
-            filtered = filtered.filter(p => p.category_id === selectedCategory || p.category === selectedCategory);
+        if (selectedCategory && selectedCategory !== 'all') {
+            const catTarget = selectedCategory.toLowerCase().replace(/s$/, ''); 
+            filtered = filtered.filter(p => {
+                const pCat = (p.category_id || p.category || '').toLowerCase().replace(/s$/, '');
+                return pCat === catTarget;
+            });
         }
         
-        if (selectedBrand !== 'all') {
-            filtered = filtered.filter(p => p.brand === selectedBrand);
+        if (selectedBrand && selectedBrand !== 'all') {
+            const brandTarget = selectedBrand.toLowerCase().replace(/-/g, ' ');
+            filtered = filtered.filter(p => 
+                (p.brand || '').toLowerCase().replace(/-/g, ' ') === brandTarget || 
+                (p.brand || '') === selectedBrand
+            );
+        }
+        
+        const typeParam = searchParams.get('type');
+        if (typeParam) {
+            const typeStr = typeParam.toLowerCase().replace(/-/g, ' ');
+            filtered = filtered.filter(p => 
+                (p.name || '').toLowerCase().includes(typeStr) || 
+                (p.description || '').toLowerCase().includes(typeStr)
+            );
         }
         
         filtered = filtered.filter(p => p.price <= priceRange);
