@@ -97,7 +97,7 @@ const Footer = () => {
                                 fontSize: '0.85rem',
                                 transition: 'color 0.3s'
                             }}>All Products</Link></li>
-                            <li style={{ marginBottom: '10px' }}><Link to="/products?brand=dot-key" style={{
+                            <li style={{ marginBottom: '10px' }}><Link to="/products?brand=dot-%26-key" style={{
                                 color: 'rgba(255,255,255,0.6)',
                                 textDecoration: 'none',
                                 fontSize: '0.85rem',
@@ -109,7 +109,7 @@ const Footer = () => {
                                 fontSize: '0.85rem',
                                 transition: 'color 0.3s'
                             }}>Conscious Chemist</Link></li>
-                            <li style={{ marginBottom: '10px' }}><Link to="/products?brand=derma-co" style={{
+                            <li style={{ marginBottom: '10px' }}><Link to="/products?brand=the-derma-co" style={{
                                 color: 'rgba(255,255,255,0.6)',
                                 textDecoration: 'none',
                                 fontSize: '0.85rem',

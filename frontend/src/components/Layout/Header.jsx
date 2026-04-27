@@ -205,7 +205,7 @@ const Header = () => {
                                             <ul style={{ listStyle: 'none' }}>
                                                 {items.slice(0, 5).map(item => (
                                                     <li key={item} style={{ marginBottom: '8px' }}>
-                                                        <Link to={`/products?category=${category.toLowerCase()}&type=${item.toLowerCase().replace(/\s+/g, '-')}`} style={{
+                                                        <Link to={`/products?category=${encodeURIComponent(category.toLowerCase())}&type=${encodeURIComponent(item.toLowerCase().replace(/\s+/g, '-'))}`} style={{
                                                             color: 'var(--dark)',
                                                             textDecoration: 'none',
                                                             fontSize: '0.85rem',
@@ -244,7 +244,7 @@ const Header = () => {
                                             <ul style={{ listStyle: 'none' }}>
                                                 {items.slice(0, 5).map(item => (
                                                     <li key={item} style={{ marginBottom: '8px' }}>
-                                                        <Link to={`/products?category=${category.toLowerCase()}&type=${item.toLowerCase().replace(/\s+/g, '-')}`} style={{
+                                                        <Link to={`/products?category=${encodeURIComponent(category.toLowerCase())}&type=${encodeURIComponent(item.toLowerCase().replace(/\s+/g, '-'))}`} style={{
                                                             color: 'var(--dark)',
                                                             textDecoration: 'none',
                                                             fontSize: '0.85rem',
@@ -298,7 +298,7 @@ const Header = () => {
                                     gap: '15px'
                                 }}>
                                     {topBrands.map(brand => (
-                                        <Link key={brand} to={`/products?brand=${brand.toLowerCase().replace(/\s+/g, '-')}`} style={{
+                                        <Link key={brand} to={`/products?brand=${encodeURIComponent(brand.toLowerCase().replace(/\s+/g, '-'))}`} style={{
                                             color: 'var(--dark)',
                                             textDecoration: 'none',
                                             fontSize: '0.9rem',
@@ -454,7 +454,7 @@ const Header = () => {
                                     <h5 style={{ fontSize: '0.85rem', color: 'var(--gray)', marginBottom: '5px' }}>{category}</h5>
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                                         {items.map(item => (
-                                            <Link key={item} to={`/products?category=${category.toLowerCase()}&type=${item.toLowerCase().replace(/\s+/g, '-')}`} style={{
+                                            <Link key={item} to={`/products?category=${encodeURIComponent(category.toLowerCase())}&type=${encodeURIComponent(item.toLowerCase().replace(/\s+/g, '-'))}`} style={{
                                                 fontSize: '0.75rem',
                                                 color: 'var(--dark)',
                                                 textDecoration: 'none',

@@ -24,15 +24,36 @@ const ProductsPage = () => {
     useEffect(() => {
         const category = searchParams.get('category');
         if (category && category !== 'all') {
-            setSelectedCategory(category);
+            if (categories.length > 0) {
+                const catTarget = category.toLowerCase().replace(/s$/, '');
+                const exactCategory = categories.find(c => 
+                    (c.id || '').toLowerCase().replace(/s$/, '') === catTarget || 
+                    (c.name || '').toLowerCase().replace(/s$/, '') === catTarget
+                );
+                setSelectedCategory(exactCategory ? exactCategory.id : category);
+            } else {
+                setSelectedCategory(category);
+            }
+        } else {
+            setSelectedCategory('all');
         }
         
         const brand = searchParams.get('brand');
         if (brand && brand !== 'all') {
-            // Let it be set, we'll handle case matching in filterProducts
-            setSelectedBrand(brand);
+            if (brands.length > 0) {
+                const brandTarget = brand.toLowerCase().replace(/-/g, ' ');
+                const exactBrand = brands.find(b => 
+                    b.toLowerCase().replace(/-/g, ' ') === brandTarget || 
+                    b.toLowerCase() === brand.toLowerCase()
+                );
+                setSelectedBrand(exactBrand || brand);
+            } else {
+                setSelectedBrand(brand);
+            }
+        } else {
+            setSelectedBrand('all');
         }
-    }, [searchParams]);
+    }, [searchParams, categories, brands]);
 
     useEffect(() => {
         filterProducts();
